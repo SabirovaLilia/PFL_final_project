@@ -15,15 +15,17 @@ class ExerciseService:
 
     def generate_exercise(self) -> Exercise:
         """Create a random conjugation exercise."""
-        verbs = self.repository.get_all()
+        all_verbs = self.repository.get_all()
 
-        if not verbs:
+        if not all_verbs:
             raise ValueError('No verbs available.')
 
-        verb = random.choice(verbs)
+        verbs = [verb for verb in all_verbs if verb.conjugations]
 
-        if not verb.conjugations:
-            raise ValueError(f'No conjugations available for {verb.infinitive}.')
+        if not verbs:
+            raise ValueError(f'No conjugations available for {all_verbs[0].infinitive}.')
+
+        verb = random.choice(verbs)
 
         voice = random.choice(list(verb.conjugations.keys()))
         tense = random.choice(list(verb.conjugations[voice].keys()))
