@@ -1,9 +1,10 @@
 """
-Check:
-- identical answers are considered correct;
-- answers with different cases are considered the same;
-- extra spaces at the beginning and end do not affect the result;
-- an incorrect answer is considered incorrect;
+Check.
+
+- Identical answers are considered correct.
+- Answers with different cases are considered the same.
+- Extra spaces at the beginning and end do not affect the result.
+- An incorrect answer is considered incorrect.
 - French apostrophes of different types are normalized in the same way.
 """
 
@@ -23,7 +24,7 @@ def checker():
         ('parle', 'parle', True),
         ('PARLE', 'parle', True),
         ('  parle  ', 'parle', True),
-        ("j'aime", "j’aime", True),
+        ("j'aime", 'j’aime', True),
         ('parles', 'parle', False),
         ('', 'parle', False),
     ],

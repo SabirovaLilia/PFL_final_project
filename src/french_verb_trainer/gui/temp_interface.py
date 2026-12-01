@@ -1,9 +1,7 @@
-
 import logging
 
 from french_verb_trainer.services.answer_checker import AnswerChecker
 from french_verb_trainer.services.exercise_service import ExerciseService
-
 
 logger = logging.getLogger(__name__)
 

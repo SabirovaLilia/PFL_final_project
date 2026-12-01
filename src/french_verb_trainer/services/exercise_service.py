@@ -1,4 +1,3 @@
-
 """Tasks creation and assignment."""
 
 import random
@@ -16,14 +15,15 @@ class ExerciseService:
 
     def generate_exercise(self) -> Exercise:
         """Create a random conjugation exercise."""
-        verbs = [
-            verb
-            for verb in self.repository.get_all()
-            if verb.conjugations
-        ]
+        all_verbs = self.repository.get_all()
+
+        if not all_verbs:
+            raise ValueError('No verbs available.')
+
+        verbs = [verb for verb in all_verbs if verb.conjugations]
 
         if not verbs:
-            raise ValueError('No verbs with conjugations available.')
+            raise ValueError(f'No conjugations available for {all_verbs[0].infinitive}.')
 
         verb = random.choice(verbs)
 

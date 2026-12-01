@@ -1,9 +1,10 @@
 """
-Check ExerciseService:
-- generating an exercise with an available verb;
-- selecting an available voice, tense, and subject;
-- checking for an error when no verbs are available;
-- checking for an error when a verb has no conjugations.
+Check ExerciseService.
+
+- Generating an exercise with an available verb.
+- Selecting an available voice, tense, and subject.
+- Checking for an error when no verbs are available.
+- Checking for an error when a verb has no conjugations.
 """
 
 import pytest
@@ -13,7 +14,10 @@ from french_verb_trainer.services.exercise_service import ExerciseService
 
 
 class FakeVerbRepository:
+    """Fake verb repository for testing."""
+
     def __init__(self, verbs):
+        """Initialize the fake repository."""
         self.verbs = verbs
 
     def get_all(self):
@@ -72,9 +76,7 @@ def test_generate_exercise_uses_available_tense(service):
 def test_generate_exercise_uses_available_subject(service):
     exercise = service.generate_exercise()
 
-    available_subjects = {
-        'je', 'tu', 'nous'
-    }
+    available_subjects = {'je', 'tu', 'nous'}
 
     assert exercise.subject in available_subjects
 
@@ -83,7 +85,7 @@ def test_generate_exercise_raises_error_when_no_verbs():
     repository = FakeVerbRepository([])
     service = ExerciseService(repository)
 
-    with pytest.raises(ValueError, match='No verbs available.'):
+    with pytest.raises(ValueError, match=r'No verbs available\.'):
         service.generate_exercise()
 
 
@@ -95,5 +97,5 @@ def test_generate_exercise_raises_error_when_verb_has_no_conjugations():
     repository = FakeVerbRepository([verb])
     service = ExerciseService(repository)
 
-    with pytest.raises(ValueError, match='No conjugations available for parler.'):
+    with pytest.raises(ValueError, match=r'No conjugations available for parler\.'):
         service.generate_exercise()

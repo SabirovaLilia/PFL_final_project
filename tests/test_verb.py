@@ -1,9 +1,10 @@
 """
-Check Verb class:
-- obtaining the correct form;
-- obtaining the form for another pronoun;
-- obtaining the form from another tense;
-- checking for an error when voice, tense, or subject is missing.
+Check Verb class.
+
+- Obtaining the correct form.
+- Obtaining the form for another pronoun.
+- Obtaining the form from another tense.
+- Checking for an error when voice, tense, or subject is missing.
 """
 
 import pytest
