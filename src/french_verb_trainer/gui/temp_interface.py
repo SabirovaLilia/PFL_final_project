@@ -27,7 +27,7 @@ class ConsoleInterface:
             exercise = self.exercise_service.generate_exercise()
             logger.debug('New exercise generated.')
 
-            print(f'\n{exercise.question}')
+            print(f'\n(Left in deck: {self.exercise_service.remaining()}) {exercise.question}')
 
             user_answer = input("Your answer (or 'q' to quit): ")
 

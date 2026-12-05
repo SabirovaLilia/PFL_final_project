@@ -81,21 +81,19 @@ def test_generate_exercise_uses_available_subject(service):
     assert exercise.subject in available_subjects
 
 
-def test_generate_exercise_raises_error_when_no_verbs():
+def test_raises_error_when_no_verbs():
     repository = FakeVerbRepository([])
-    service = ExerciseService(repository)
 
-    with pytest.raises(ValueError, match=r'No verbs available\.'):
-        service.generate_exercise()
+    with pytest.raises(ValueError, match=r'No exercises available\.'):
+        ExerciseService(repository)
 
 
-def test_generate_exercise_raises_error_when_verb_has_no_conjugations():
+def test_raises_error_when_verb_has_no_conjugations():
     verb = Verb(
         infinitive='parler',
         conjugations={},
     )
     repository = FakeVerbRepository([verb])
-    service = ExerciseService(repository)
 
-    with pytest.raises(ValueError, match=r'No conjugations available for parler\.'):
-        service.generate_exercise()
+    with pytest.raises(ValueError, match=r'No exercises available\.'):
+        ExerciseService(repository)
