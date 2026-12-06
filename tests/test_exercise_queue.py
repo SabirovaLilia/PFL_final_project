@@ -6,6 +6,8 @@ Check ExerciseQueue.
 - Using random shuffle to rebuild the deck.
 - Raising an error when the queue has no exercises.
 - Counting remaining exercises.
+- Excluding correctly answered exercises.
+- Returning incorrectly answered ones after deferral rounds.
 """
 
 import random
@@ -93,3 +95,65 @@ def test_next_exercise_raises_error_when_empty():
 
     with pytest.raises(ValueError, match=r'No exercises available\.'):
         queue.next_exercise()
+
+
+def _four_exercises():
+    """Four exercises over one verb."""
+    verb = Verb(
+        infinitive='parler',
+        conjugations={
+            'active': {
+                'Présent': {
+                    'je': 'parle',
+                    'tu': 'parles',
+                    'il': 'parle',
+                    'nous': 'parlons',
+                },
+            },
+        },
+    )
+    return [
+        Exercise(verb=verb, voice='active', tense='Présent', subject='je'),
+        Exercise(verb=verb, voice='active', tense='Présent', subject='tu'),
+        Exercise(verb=verb, voice='active', tense='Présent', subject='il'),
+        Exercise(verb=verb, voice='active', tense='Présent', subject='nous'),
+    ]
+
+
+def test_mark_correct_excludes_exercise(exercises):
+    queue = ExerciseQueue(exercises)
+    first = queue.next_exercise()
+    rest = [item for item in exercises if id(item) != id(first)]
+
+    queue.mark_correct(first)
+    second = queue.next_exercise()
+    third = queue.next_exercise()
+
+    assert id(second) == id(rest[0])
+    assert id(third) == id(rest[0])
+
+    queue.mark_correct(rest[0])
+    with pytest.raises(ValueError, match=r'No exercises available\.'):
+        queue.next_exercise()
+
+
+def test_mark_incorrect_returns_after_defer_rounds():
+    all_exercises = _four_exercises()
+    queue = ExerciseQueue(all_exercises)
+    first_two = [queue.next_exercise() for _ in range(2)]
+    wrong = first_two[0]
+    other = first_two[1]
+    dealt_ids = {id(wrong), id(other)}
+    untouched = [item for item in all_exercises if id(item) not in dealt_ids]
+
+    queue.mark_incorrect(wrong, defer_rounds=1)
+    queue.mark_correct(other)
+
+    first_call = queue.next_exercise()
+    second_call = queue.next_exercise()
+    third_call = queue.next_exercise()
+
+    assert id(first_call) in {id(item) for item in untouched}
+    assert id(second_call) == id(wrong)
+    assert id(third_call) in {id(item) for item in untouched}
+    assert id(first_call) != id(third_call)

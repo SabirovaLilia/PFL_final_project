@@ -41,6 +41,8 @@ class ConsoleInterface:
                 exercise.correct_answer,
             )
 
+            self.exercise_service.report_answer(exercise, is_correct)
+
             if is_correct:
                 logger.info('User submitted a correct answer.')
                 print('Correct!')
