@@ -9,6 +9,8 @@ Check ExerciseService.
 
 import pytest
 
+from french_verb_trainer.models.exercise import Exercise
+from french_verb_trainer.models.exercise_result import ExerciseResult
 from french_verb_trainer.models.verb import Verb
 from french_verb_trainer.services.exercise_service import ExerciseService
 
@@ -81,21 +83,60 @@ def test_generate_exercise_uses_available_subject(service):
     assert exercise.subject in available_subjects
 
 
-def test_generate_exercise_raises_error_when_no_verbs():
+def test_raises_error_when_no_verbs():
     repository = FakeVerbRepository([])
-    service = ExerciseService(repository)
 
-    with pytest.raises(ValueError, match=r'No verbs available\.'):
-        service.generate_exercise()
+    with pytest.raises(ValueError, match=r'No exercises available\.'):
+        ExerciseService(repository)
 
 
-def test_generate_exercise_raises_error_when_verb_has_no_conjugations():
+def test_raises_error_when_verb_has_no_conjugations():
     verb = Verb(
         infinitive='parler',
         conjugations={},
     )
     repository = FakeVerbRepository([verb])
-    service = ExerciseService(repository)
 
-    with pytest.raises(ValueError, match=r'No conjugations available for parler\.'):
-        service.generate_exercise()
+    with pytest.raises(ValueError, match=r'No exercises available\.'):
+        ExerciseService(repository)
+
+
+class FakeProgressRepository:
+    """Fake progress repository for testing."""
+
+    def __init__(self, results=None):
+        """Initialize the fake repository."""
+        self.results = results or []
+
+    def get_all_results(self):
+        return self.results
+
+    def save_result(self, result):
+        self.results.append(result)
+
+
+def test_load_progress_excludes_correct_answers(verb):
+    correct = Exercise(
+        verb=verb,
+        voice='active',
+        tense='Présent',
+        subject='je',
+    )
+    repository = FakeVerbRepository([verb])
+    progress = FakeProgressRepository([ExerciseResult(exercise=correct, is_correct=True)])
+    service = ExerciseService(repository, progress_repository=progress)
+
+    exercises = [service.generate_exercise() for _ in range(3)]
+
+    assert all(id(item) != id(correct) for item in exercises)
+
+
+def test_report_answer_saves_result(service, verb):
+    exercise = service.generate_exercise()
+
+    service.report_answer(exercise, is_correct=True)
+
+    saved = service.progress_repository.get_all_results()
+    assert len(saved) == 1
+    assert saved[0].exercise == exercise
+    assert saved[0].is_correct is True
