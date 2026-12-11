@@ -6,7 +6,7 @@ from french_verb_trainer.models.verb import Verb
 from french_verb_trainer.repositories.in_memory_progress_repository import InMemoryProgressRepository
 from french_verb_trainer.repositories.progress_repository import ProgressRepository
 from french_verb_trainer.repositories.verb_repository import VerbRepository
-from french_verb_trainer.services.exercise_queue import ExerciseQueue
+from french_verb_trainer.services.exercise_queue import DEFER_ROUNDS, ExerciseQueue
 
 
 class ExerciseService:
@@ -16,6 +16,7 @@ class ExerciseService:
         self,
         repository: VerbRepository,
         progress_repository: ProgressRepository | None = None,
+        defer_rounds: int = DEFER_ROUNDS,
     ) -> None:
         """Initialize the service with verb and progress repositories."""
         self.repository = repository
@@ -23,7 +24,7 @@ class ExerciseService:
         all_exercises = self._build_all_exercises()
         if not all_exercises:
             raise ValueError('No exercises available.')
-        self._queue = ExerciseQueue(all_exercises)
+        self._queue = ExerciseQueue(all_exercises, defer_rounds=defer_rounds)
         self._load_progress()
 
     def _build_all_exercises(self) -> list[Exercise]:

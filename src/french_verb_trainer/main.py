@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from french_verb_trainer.config import load_defer_rounds
 from french_verb_trainer.data_loader import load_database
 from french_verb_trainer.gui.temp_interface import ConsoleInterface
 from french_verb_trainer.logging_config import setup_logging
@@ -15,7 +16,7 @@ def main() -> None:
     db_path = Path(__file__).parent.parent.parent / 'data' / 'verbs.db'
     load_database(db_path)
     repository = SqliteVerbRepository(db_path)
-    exercise_service = ExerciseService(repository)
+    exercise_service = ExerciseService(repository, defer_rounds=load_defer_rounds())
     answer_checker = AnswerChecker()
 
     interface = ConsoleInterface(

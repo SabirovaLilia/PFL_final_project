@@ -1,0 +1,3 @@
+# Number of other questions to wait before an incorrectly
+# answered exercise returns to the deck.
+defer_rounds: 2
