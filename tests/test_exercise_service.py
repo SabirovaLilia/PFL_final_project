@@ -23,11 +23,13 @@ class FakeVerbRepository:
         self.verbs = verbs
 
     def get_all(self):
+        """Return the fake verbs."""
         return self.verbs
 
 
 @pytest.fixture
 def verb():
+    """Create a verb with active and passive conjugations."""
     return Verb(
         infinitive='parler',
         conjugations={
@@ -53,29 +55,34 @@ def verb():
 
 @pytest.fixture
 def service(verb):
+    """Create an ExerciseService over the fake repository."""
     repository = FakeVerbRepository([verb])
     return ExerciseService(repository)
 
 
 def test_generate_exercise_returns_exercise(service, verb):
+    """Generate an exercise over the available verb."""
     exercise = service.generate_exercise()
 
     assert exercise.verb == verb
 
 
 def test_generate_exercise_uses_available_voice(service):
+    """Generate an exercise only with an available voice."""
     exercise = service.generate_exercise()
 
     assert exercise.voice in ('active', 'passive')
 
 
 def test_generate_exercise_uses_available_tense(service):
+    """Generate an exercise only with an available tense."""
     exercise = service.generate_exercise()
 
     assert exercise.tense in ('Présent', 'Imparfait')
 
 
 def test_generate_exercise_uses_available_subject(service):
+    """Generate an exercise only with an available subject."""
     exercise = service.generate_exercise()
 
     available_subjects = {'je', 'tu', 'nous'}
@@ -84,6 +91,7 @@ def test_generate_exercise_uses_available_subject(service):
 
 
 def test_raises_error_when_no_verbs():
+    """Raise an error when the repository is empty."""
     repository = FakeVerbRepository([])
 
     with pytest.raises(ValueError, match=r'No exercises available\.'):
@@ -91,6 +99,7 @@ def test_raises_error_when_no_verbs():
 
 
 def test_raises_error_when_verb_has_no_conjugations():
+    """Raise an error when the verb has no conjugations."""
     verb = Verb(
         infinitive='parler',
         conjugations={},
@@ -109,13 +118,16 @@ class FakeProgressRepository:
         self.results = results or []
 
     def get_all_results(self):
+        """Return the fake saved results."""
         return self.results
 
     def save_result(self, result):
+        """Append the result to the fake storage."""
         self.results.append(result)
 
 
 def test_load_progress_excludes_correct_answers(verb):
+    """Exclude correctly answered exercises from generation."""
     correct = Exercise(
         verb=verb,
         voice='active',
@@ -132,6 +144,7 @@ def test_load_progress_excludes_correct_answers(verb):
 
 
 def test_report_answer_saves_result(service, verb):
+    """Save a reported answer in the progress repository."""
     exercise = service.generate_exercise()
 
     service.report_answer(exercise, is_correct=True)

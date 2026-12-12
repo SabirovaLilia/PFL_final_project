@@ -12,6 +12,7 @@ from french_verb_trainer.services.exercise_service import ExerciseService
 
 
 def main() -> None:
+    """Run the trainer console application."""
     setup_logging()
     db_path = Path(__file__).parent.parent.parent / 'data' / 'verbs.db'
     load_database(db_path)
