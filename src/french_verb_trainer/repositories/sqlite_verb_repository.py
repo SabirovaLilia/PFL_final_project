@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from french_verb_trainer.models.verb import Verb
@@ -41,53 +42,56 @@ class SqliteVerbRepository(VerbRepository):
 
     def __init__(self, db_path: Path | None = None) -> None:
         """Initialize the repository."""
-        if db_path is None:
-            self._db_path = Path('data/verbs.db')
-        else:
-            self._db_path = db_path
+        self._db_path = db_path or Path('data/verbs.db')
 
     def get_all(self) -> list[Verb]:
         """Return all available verbs."""
-        conn = sqlite3.connect(self._db_path)
-        cursor = conn.cursor()
+        query = """
+            SELECT
+                v.id,
+                v.infinitif,
+                c.voix,
+                c.mode,
+                c.temps,
+                c.personne,
+                c.conjugaison
+            FROM verbes AS v
+            LEFT JOIN conjugaisons AS c ON c.verbe_id = v.id
+            ORDER BY v.id
+        """
 
-        cursor.execute('SELECT id, infinitif FROM verbes')
-        verbs = []
-        for verb_id, infinitif in cursor.fetchall():
-            conjugations = self._load_conjugations(cursor, verb_id)
-            verbs.append(
-                Verb(
-                    infinitive=infinitif,
-                    conjugations=conjugations,
-                )
-            )
+        verbs_by_id = {}
 
-        conn.close()
-        return verbs
+        with closing(sqlite3.connect(self._db_path)) as conn:
+            cursor = conn.cursor()
+            cursor.execute(query)
 
-    def _load_conjugations(self, cursor: sqlite3.Cursor, verb_id: int) -> dict[str, dict[str, dict[str, str]]]:
-        cursor.execute(
-            'SELECT voix, mode, temps, personne, conjugaison FROM conjugaisons WHERE verbe_id = ?',
-            (verb_id,),
-        )
-        result = {}
-        for voix, mode, temps, personne, form in cursor.fetchall():
-            normalized_voice = VOICE_NORMALIZER.get(voix)
-            if not normalized_voice:
-                continue
+            for verb_id, infinitif, voix, mode, temps, personne, form in cursor.fetchall():
+                if verb_id not in verbs_by_id:
+                    verbs_by_id[verb_id] = Verb(
+                        infinitive=infinitif,
+                        conjugations={},
+                    )
 
-            time_name = TIME_MAP.get((mode, temps))
-            if not time_name:
-                continue
+                if voix is None:
+                    continue
 
-            if normalized_voice not in result:
-                result[normalized_voice] = {}
-            if time_name not in result[normalized_voice]:
-                result[normalized_voice][time_name] = {}
+                normalized_voice = VOICE_NORMALIZER.get(voix)
+                if not normalized_voice:
+                    continue
 
-            person_key = personne.split(';')[0]
-            subject = PERSON_MAP.get(person_key)
-            if subject:
-                result[normalized_voice][time_name][subject] = form
+                time_name = TIME_MAP.get((mode, temps))
+                if not time_name:
+                    continue
 
-        return result
+                person_key = personne.split(';')[0]
+                subject = PERSON_MAP.get(person_key)
+                if not subject:
+                    continue
+
+                conjugations = verbs_by_id[verb_id].conjugations
+                conjugations.setdefault(normalized_voice, {})
+                conjugations[normalized_voice].setdefault(time_name, {})
+                conjugations[normalized_voice][time_name][subject] = form
+
+        return list(verbs_by_id.values())
