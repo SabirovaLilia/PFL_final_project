@@ -15,6 +15,7 @@ from french_verb_trainer.services.answer_checker import AnswerChecker
 
 @pytest.fixture
 def checker():
+    """Create a fresh AnswerChecker."""
     return AnswerChecker()
 
 
@@ -30,4 +31,5 @@ def checker():
     ],
 )
 def test_check_answer(checker, user_answer, correct_answer, expected):
+    """Check user answers against the correct form."""
     assert checker.check(user_answer, correct_answer) is expected
