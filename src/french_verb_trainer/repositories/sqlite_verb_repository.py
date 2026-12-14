@@ -12,8 +12,10 @@ PERSON_MAP = {
     '2sf': 'tu',
     '3sm': 'il',
     '3sf': 'elle',
-    '1p': 'nous',
-    '2p': 'vous',
+    '1pm': 'nous',
+    '1pf': 'nous',
+    '2pm': 'vous',
+    '2pf': 'vous',
     '3pm': 'ils',
     '3pf': 'elles',
 }
@@ -84,14 +86,13 @@ class SqliteVerbRepository(VerbRepository):
                 if not time_name:
                     continue
 
-                person_key = personne.split(';')[0]
-                subject = PERSON_MAP.get(person_key)
-                if not subject:
-                    continue
-
                 conjugations = verbs_by_id[verb_id].conjugations
                 conjugations.setdefault(normalized_voice, {})
                 conjugations[normalized_voice].setdefault(time_name, {})
-                conjugations[normalized_voice][time_name][subject] = form
+
+                for person_key in personne.split(';'):
+                    subject = PERSON_MAP.get(person_key)
+                    if subject:
+                        conjugations[normalized_voice][time_name][subject] = form
 
         return list(verbs_by_id.values())
