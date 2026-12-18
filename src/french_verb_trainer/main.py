@@ -1,5 +1,7 @@
 """Entry point for the trainer."""
 
+import logging
+import sqlite3
 from pathlib import Path
 
 from french_verb_trainer.config import load_defer_rounds
@@ -10,14 +12,44 @@ from french_verb_trainer.repositories.sqlite_verb_repository import SqliteVerbRe
 from french_verb_trainer.services.answer_checker import AnswerChecker
 from french_verb_trainer.services.exercise_service import ExerciseService
 
+logger = logging.getLogger(__name__)
+
 
 def main() -> None:
     """Run the trainer console application."""
     setup_logging()
     db_path = Path(__file__).parent.parent.parent / 'data' / 'verbs.db'
-    load_database(db_path)
-    repository = SqliteVerbRepository(db_path)
-    exercise_service = ExerciseService(repository, defer_rounds=load_defer_rounds())
+
+    try:
+        load_database(db_path)
+    except RuntimeError:
+        logger.exception('Failed to download the database.')
+        print('Unable to download the database. Please check your internet connection.')
+        return
+    except OSError:
+        logger.exception('Failed to save or access the database file.')
+        print('Unable to save or access the database file.')
+        return
+
+    try:
+        repository = SqliteVerbRepository(db_path)
+        exercise_service = ExerciseService(
+            repository,
+            defer_rounds=load_defer_rounds(),
+        )
+    except sqlite3.Error:
+        logger.exception('Failed to read the database.')
+        print('The database is damaged or has an invalid format.')
+        return
+    except ValueError:
+        logger.exception('No exercises are available.')
+        print('No exercises are available. Please check the database.')
+        return
+    except OSError:
+        logger.exception('Failed to access the database file.')
+        print('Unable to access the database file.')
+        return
+
     answer_checker = AnswerChecker()
 
     interface = ConsoleInterface(
@@ -25,7 +57,11 @@ def main() -> None:
         answer_checker=answer_checker,
     )
 
-    interface.run()
+    try:
+        interface.run()
+    except (KeyboardInterrupt, EOFError):
+        logger.info('Training session interrupted by user.')
+        print('\nGoodbye!')
 
 
 if __name__ == '__main__':
