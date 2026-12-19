@@ -40,6 +40,7 @@ def exercises():
 
 
 def test_next_exercise_deals_every_exercise_once(exercises):
+    """Deal every exercise exactly once per round."""
     queue = ExerciseQueue(exercises)
     dealt = [queue.next_exercise() for _ in exercises]
 
@@ -47,6 +48,7 @@ def test_next_exercise_deals_every_exercise_once(exercises):
 
 
 def test_next_exercise_reshuffles_when_empty(exercises):
+    """Reshuffle the deck and continue when it runs out."""
     queue = ExerciseQueue(exercises)
 
     for _ in exercises:
@@ -60,6 +62,7 @@ def test_next_exercise_reshuffles_when_empty(exercises):
 
 
 def test_next_exercise_shuffles_new_deck(exercises, monkeypatch):
+    """Shuffle a new deck exactly once when rebuilding it."""
     calls = []
     original_shuffle = random.shuffle
 
@@ -81,6 +84,7 @@ def test_next_exercise_shuffles_new_deck(exercises, monkeypatch):
 
 
 def test_remaining_reflects_deck_size(exercises):
+    """Report the number of remaining exercises."""
     queue = ExerciseQueue(exercises)
 
     assert queue.remaining == 2
@@ -91,6 +95,7 @@ def test_remaining_reflects_deck_size(exercises):
 
 
 def test_next_exercise_raises_error_when_empty():
+    """Raise an error when the queue has no exercises."""
     queue = ExerciseQueue([])
 
     with pytest.raises(ValueError, match=r'No exercises available\.'):
@@ -121,6 +126,7 @@ def _four_exercises():
 
 
 def test_mark_correct_excludes_exercise(exercises):
+    """Exclude correctly answered exercises from the queue."""
     queue = ExerciseQueue(exercises)
     first = queue.next_exercise()
     rest = [item for item in exercises if id(item) != id(first)]
@@ -138,6 +144,7 @@ def test_mark_correct_excludes_exercise(exercises):
 
 
 def test_mark_incorrect_returns_after_defer_rounds():
+    """Return incorrectly answered exercises after deferral rounds."""
     all_exercises = _four_exercises()
     queue = ExerciseQueue(all_exercises)
     first_two = [queue.next_exercise() for _ in range(2)]
