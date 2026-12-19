@@ -47,7 +47,7 @@ def test_skip_download_if_file_exists(database_path, mock_requests_get):
 
 def test_raise_error_on_network_failure(database_path, mock_requests_get):
     """Raise an error on network request failure."""
-    mock_requests_get.return_value.raise_for_status.side_effect = requests.exceptions.ConnectionError('Network error')
+    mock_requests_get.side_effect = requests.exceptions.ConnectionError('Network error')
 
     with pytest.raises(RuntimeError, match=r'Cannot download database'):
         load_database(database_path)
