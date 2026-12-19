@@ -99,8 +99,8 @@ class SqliteVerbRepository(VerbRepository):
             for voice, tenses in verb.conjugations.items():
                 for tense, subjects in tenses.items():
                     for base in ('je', 'tu', 'nous', 'vous'):
-                        m_key = f"{base}_m"
-                        f_key = f"{base}_f"
+                        m_key = f'{base}_m'
+                        f_key = f'{base}_f'
                         if m_key in subjects and f_key in subjects:
                             if subjects[m_key] == subjects[f_key]:
                                 subjects[base] = subjects[m_key]
