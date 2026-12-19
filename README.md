@@ -2,15 +2,17 @@
 
 This program is a French verb conjugation trainer.
 Language learners need regular practice with verb forms, which are one of the
-most error-prone parts of French grammar. This application generates random
-conjugation exercises and checks the user's answers, providing an endless
-practice loop without unnecessary complexity. The current prototype uses a
-console interface; a graphical interface is planned.
+most error-prone parts of French grammar. The application deals exercises
+from a shuffled deck without repeats and adapts to the user's mistakes:
+correctly answered questions are excluded, incorrectly answered ones come
+back after a configurable number of other questions. The current prototype
+uses a console interface; a graphical interface is planned.
 
 ## Key Features
 
-- **Random Exercise Generation**: generates an unlimited number of exercises from a built-in verb set
-- **Tense and Subject Variety**: random combinations of tense and subject pronouns
+- **Deck-Based Dealing**: all possible exercises are shuffled into a deck and dealt one by one without repeats; the deck reshuffles when exhausted
+- **Mistake-Aware Dealing**: correctly answered exercises are excluded from further dealing; incorrectly answered ones return after a number of other questions (configurable)
+- **Tense and Subject Variety**: exercises cover combinations of voice, tense, and subject pronouns
 - **Answer Checking**: tolerant comparison of user answers (case-insensitive, leading/trailing whitespace ignored)
 - **Layered Architecture**: interface → services → repositories → models, with dependencies injected between layers
 - **Extensible Verb Base**: verbs stored as dataclasses; the repository layer abstracts storage, allowing backends to be swapped later
@@ -39,8 +41,20 @@ Run the trainer:
 uv run python -m french_verb_trainer.main
 ```
 
-The application asks to conjugate a random verb; type your answer and press
-Enter, or `q` to quit.
+The application presents a verb conjugation exercise.
+Type your answer and press Enter to continue, or type `q` to quit.
+
+## Configuration
+
+Exercise dealing is configured in `config.yaml` at the project root:
+
+```yaml
+# Number of other questions to wait before an incorrectly
+# answered exercise returns to the deck.
+defer_rounds: 3
+```
+
+Change the value and restart the application — no code changes needed.
 
 ## Testing
 

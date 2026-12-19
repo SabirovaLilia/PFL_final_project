@@ -10,6 +10,7 @@ description = "Trainer for French verb forms"
 requires-python = ">=3.13"
 dependencies = [
     "requests>=2.34.2",
+    "pyyaml>=6",
 ]
 
 [tool.setuptools.packages.find]
@@ -33,9 +34,6 @@ select = [
 ]
 ignore = [
     'D100', # missing docstring in public module
-    'D101', # missing docstring in public class
-    'D102', # missing docstring in public method
-    'D103', # missing docstring in public function
     'RUF001', 'RUF002', 'RUF003', # ambiguous characters in comments (conflict with Russian text)
 ]
 
