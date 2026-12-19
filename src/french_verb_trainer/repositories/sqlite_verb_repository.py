@@ -6,16 +6,16 @@ from french_verb_trainer.models.verb import Verb
 from french_verb_trainer.repositories.verb_repository import VerbRepository
 
 PERSON_MAP = {
-    '1sm': 'je',
-    '1sf': 'je',
-    '2sm': 'tu',
-    '2sf': 'tu',
+    '1sm': 'je_m',
+    '1sf': 'je_f',
+    '2sm': 'tu_m',
+    '2sf': 'tu_f',
     '3sm': 'il',
     '3sf': 'elle',
-    '1pm': 'nous',
-    '1pf': 'nous',
-    '2pm': 'vous',
-    '2pf': 'vous',
+    '1pm': 'nous_m',
+    '1pf': 'nous_f',
+    '2pm': 'vous_m',
+    '2pf': 'vous_f',
     '3pm': 'ils',
     '3pf': 'elles',
 }
@@ -94,5 +94,17 @@ class SqliteVerbRepository(VerbRepository):
                     subject = PERSON_MAP.get(person_key)
                     if subject:
                         conjugations[normalized_voice][time_name][subject] = form
+
+        for verb in verbs_by_id.values():
+            for voice, tenses in verb.conjugations.items():
+                for tense, subjects in tenses.items():
+                    for base in ('je', 'tu', 'nous', 'vous'):
+                        m_key = f'{base}_m'
+                        f_key = f'{base}_f'
+                        if m_key in subjects and f_key in subjects:
+                            if subjects[m_key] == subjects[f_key]:
+                                subjects[base] = subjects[m_key]
+                                del subjects[m_key]
+                                del subjects[f_key]
 
         return list(verbs_by_id.values())
