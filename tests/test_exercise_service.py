@@ -153,3 +153,15 @@ def test_report_answer_saves_result(service, verb):
     assert len(saved) == 1
     assert saved[0].exercise == exercise
     assert saved[0].is_correct is True
+
+
+def test_answer_variants_split_dictionary_forms():
+    """Expose every variant given by the dictionary and show the first one."""
+    verb = Verb(
+        infinitive='abimer',
+        conjugations={'active': {'Présent': {'nous': 'abimons;abîmons'}}},
+    )
+    exercise = Exercise(verb=verb, voice='active', tense='Présent', subject='nous')
+
+    assert exercise.answer_variants == ['abimons', 'abîmons']
+    assert exercise.correct_answer == 'abimons'
