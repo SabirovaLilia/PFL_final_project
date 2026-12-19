@@ -1,7 +1,8 @@
 """Check SqliteProgressRepository.
 
 - Creating database, saving and retrieving result;
-- Checking for an error when empty database returns nothing.
+- Checking for an error when empty database returns nothing;
+- Checking for skipping unknown verbs when loading saved progress.
 """
 
 import sqlite3
