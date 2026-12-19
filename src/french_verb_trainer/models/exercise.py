@@ -29,8 +29,7 @@ class Exercise:
     @property
     def question(self) -> str:
         """Build a human-readable exercise question."""
-        display_subject = self.subject.replace('_m', '').replace('_f', '')
-        return f"Conjugate '{self.verb.infinitive}' in {self.tense} ({self.voice}) for '{display_subject}'."
+        return f"Conjugate '{self.verb.infinitive}' in {self.tense} ({self.voice}) for '{self.subject}'."
 
     @property
     def correct_answer(self) -> str:
