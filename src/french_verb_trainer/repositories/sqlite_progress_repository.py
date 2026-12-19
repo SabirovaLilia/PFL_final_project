@@ -1,6 +1,7 @@
 """SQLite progress repository."""
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from french_verb_trainer.models.exercise import Exercise
@@ -20,45 +21,49 @@ class SqliteProgressRepository(ProgressRepository):
 
     def _init_db(self) -> None:
         """Initialize the database."""
-        with sqlite3.connect(self._db_path) as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS exercise_results (
-                    infinitive TEXT NOT NULL,
-                    voice TEXT NOT NULL,
-                    tense TEXT NOT NULL,
-                    subject TEXT NOT NULL,
-                    is_correct INTEGER NOT NULL
-                )
-            """)
+        with closing(sqlite3.connect(self._db_path)) as conn:
+            with conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS exercise_results (
+                        infinitive TEXT NOT NULL,
+                        voice TEXT NOT NULL,
+                        tense TEXT NOT NULL,
+                        subject TEXT NOT NULL,
+                        is_correct INTEGER NOT NULL
+                    )
+                """)
 
     def save_result(self, result: ExerciseResult) -> None:
         """Save one exercise result to the progress database."""
-        with sqlite3.connect(self._db_path) as conn:
-            conn.execute(
-                'INSERT INTO exercise_results (infinitive, voice, tense, subject, is_correct) VALUES (?, ?, ?, ?, ?)',
-                (
-                    result.exercise.verb.infinitive,
-                    result.exercise.voice,
-                    result.exercise.tense,
-                    result.exercise.subject,
-                    1 if result.is_correct else 0,
-                ),
-            )
+        with closing(sqlite3.connect(self._db_path)) as conn:
+            with conn:
+                conn.execute(
+                    'INSERT INTO exercise_results (infinitive, voice, tense, subject, is_correct) '
+                    'VALUES (?, ?, ?, ?, ?)',
+                    (
+                        result.exercise.verb.infinitive,
+                        result.exercise.voice,
+                        result.exercise.tense,
+                        result.exercise.subject,
+                        1 if result.is_correct else 0,
+                    ),
+                )
 
     def get_all_results(self) -> list[ExerciseResult]:
         """Return all exercise results from the progress database."""
-        with sqlite3.connect(self._db_path) as conn:
-            cursor = conn.execute('SELECT infinitive, voice, tense, subject, is_correct FROM exercise_results')
-            results = []
-            for row in cursor.fetchall():
-                infinitive, voice, tense, subject, is_correct = row
-                verb = self._verbs_by_name.get(infinitive)
-                if verb:
-                    exercise = Exercise(
-                        verb=verb,
-                        voice=voice,
-                        tense=tense,
-                        subject=subject,
-                    )
-                    results.append(ExerciseResult(exercise=exercise, is_correct=bool(is_correct)))
-            return results
+        with closing(sqlite3.connect(self._db_path)) as conn:
+            with conn:
+                cursor = conn.execute('SELECT infinitive, voice, tense, subject, is_correct FROM exercise_results')
+                results = []
+                for row in cursor.fetchall():
+                    infinitive, voice, tense, subject, is_correct = row
+                    verb = self._verbs_by_name.get(infinitive)
+                    if verb:
+                        exercise = Exercise(
+                            verb=verb,
+                            voice=voice,
+                            tense=tense,
+                            subject=subject,
+                        )
+                        results.append(ExerciseResult(exercise=exercise, is_correct=bool(is_correct)))
+                return results
