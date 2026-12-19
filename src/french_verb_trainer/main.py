@@ -4,7 +4,7 @@ import logging
 import sqlite3
 from pathlib import Path
 
-from french_verb_trainer.config import load_defer_rounds
+from french_verb_trainer.config import load_console_logs, load_defer_rounds
 from french_verb_trainer.data_loader import load_database
 from french_verb_trainer.gui.temp_interface import ConsoleInterface
 from french_verb_trainer.logging_config import setup_logging
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 def main() -> None:
     """Run the trainer console application."""
-    setup_logging()
+    setup_logging(console_logs=load_console_logs())
     db_path = Path(__file__).parent.parent.parent / 'data' / 'verbs.db'
 
     try:
