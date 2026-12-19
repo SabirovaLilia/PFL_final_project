@@ -133,6 +133,10 @@ each run. It is rotated at 1 MB with three backups (`trainer.log.1` –
   `data/user_progress.db`.
 - **Deck size**: about 675,000 exercises — one per verb, voice, tense and
   subject combination found in the source dictionary.
+- **Deployment**: containerization is not required for this project, as agreed
+  with the teacher. The application is a local console tool with no external
+  services to run alongside it, so it is started with `uv` as described above;
+  there is no Dockerfile and no Docker Compose file.
 
 ## Testing
 
