@@ -29,9 +29,22 @@ class Exercise:
     @property
     def question(self) -> str:
         """Build a human-readable exercise question."""
-        return f"Conjugate '{self.verb.infinitive}' in {self.tense} ({self.voice}) for '{self.subject}'."
+        subject = self.subject
+
+        if subject.endswith('_m'):
+            subject = f'{subject[:-2]} (masculine)'
+        elif subject.endswith('_f'):
+            subject = f'{subject[:-2]} (feminine)'
+
+        return f"Conjugate '{self.verb.infinitive}' in {self.tense} ({self.voice}) for '{subject}'."
+
+    @property
+    def answer_variants(self) -> list[str]:
+        """Return all valid variants of the expected answer."""
+        raw = self.verb.get_form(self.voice, self.tense, self.subject)
+        return [variant.strip() for variant in raw.split(';')]
 
     @property
     def correct_answer(self) -> str:
-        """Return the expected answer."""
-        return self.verb.get_form(self.voice, self.tense, self.subject)
+        """Return the expected answer shown to the user."""
+        return self.answer_variants[0]

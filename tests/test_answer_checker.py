@@ -20,16 +20,21 @@ def checker():
 
 
 @pytest.mark.parametrize(
-    ('user_answer', 'correct_answer', 'expected'),
+    ('user_answer', 'correct_answers', 'expected'),
     [
-        ('parle', 'parle', True),
-        ('PARLE', 'parle', True),
-        ('  parle  ', 'parle', True),
-        ("j'aime", 'j’aime', True),
-        ('parles', 'parle', False),
-        ('', 'parle', False),
+        ('parle', ['parle'], True),
+        ('PARLE', ['parle'], True),
+        ('  parle  ', ['parle'], True),
+        ("j'aime", ['j’aime'], True),
+        ('parles', ['parle'], False),
+        ('', ['parle'], False),
+        ('abimons', ['abimons', 'abîmons'], True),
+        ('abîmons', ['abimons', 'abîmons'], True),
+        ('abimerais', ['abimerais', 'abîmerais'], True),
+        ('abîmerais', ['abimerais', 'abîmerais'], True),
+        ('abimons;abîmons', ['abimons', 'abîmons'], False),
     ],
 )
-def test_check_answer(checker, user_answer, correct_answer, expected):
-    """Check user answers against the correct form."""
-    assert checker.check(user_answer, correct_answer) is expected
+def test_check_answer(checker, user_answer, correct_answers, expected):
+    """Check user answers against every valid variant."""
+    assert checker.check(user_answer, correct_answers) is expected

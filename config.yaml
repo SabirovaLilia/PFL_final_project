@@ -1,3 +1,7 @@
 # Number of other questions to wait before an incorrectly
 # answered exercise returns to the deck.
-defer_rounds: 2
+defer_rounds: 3
+
+# Show application logs in the console while exercises are dealt.
+# The log file data/trainer.log is written regardless of this setting.
+console_logs: false
