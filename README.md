@@ -228,6 +228,30 @@ Runtime files created on first run and ignored by git:
   data/trainer.log
  ```
 
+## AI Tools
+
+AI tools were used as supporting tools during the development of this project. We used ChatGPT, Qwen, DeepSeek, Gemini 4 Hydrogen, and GPT-5.6 Luna for:
+
+- Additional code review and suggestions for possible improvements.
+- Generating individual pieces of code based on detailed prompts.
+- Getting advice on implementation approaches and solving development problems.
+
+The generated code and suggestions were reviewed by the team and adapted to the project when needed.
+
+## Makefile
+
+The project includes a `Makefile` with commands for common development tasks. The commands use `uv` to manage the project environment and run tools.
+
+- `make init` — installs the project dependencies and sets up pre-commit hooks.
+- `make sync` — installs all dependencies, including development dependencies.
+- `make test` — runs the test suite with pytest.
+- `make lint` — runs Ruff and automatically fixes issues where possible.
+- `make format` — formats the code using Ruff.
+- `make check` — checks code style, checks formatting without changing files, and runs the tests.
+- `make run` — starts the application.
+
+**Note:** The Makefile has not been tested by the team. All team members use Windows, so these commands have not been verified in our development environments.
+
 ## Contributors
 
 - Doroshina Aleksandra ([github.com/DoroshinaAleksandra](https://github.com/DoroshinaAleksandra))
