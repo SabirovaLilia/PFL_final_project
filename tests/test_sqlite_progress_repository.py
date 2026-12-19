@@ -1,8 +1,7 @@
 """Check SqliteProgressRepository.
 
 - Creating database, saving and retrieving result;
-- Checking for an error when empty database returns nothing;
-- Checking for an error when result is not saved.
+- Checking for an error when empty database returns nothing.
 """
 
 import sqlite3
