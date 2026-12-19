@@ -230,7 +230,7 @@ Runtime files created on first run and ignored by git:
 
 ## AI Tools
 
-AI tools were used as supporting tools during the development of this project. We used ChatGPT, Qwen, DeepSeek, Gemini 4 Hydrogen, and GPT-5.6 Luna for:
+AI tools were used as supporting tools during the development of this project. We used Qwen3.7-Plus available through [Qwen](https://chat.qwen.ai/), DeepSeek-V4.1-Flash available through [DeepSeek](https://chat.deepseek.com/), Gemini 4 Hydrogen available through [Gemini](https://gemini.google.com/), and GPT-5.6 Luna available through [ChatGPT](https://chatgpt.com/) for:
 
 - Additional code review and suggestions for possible improvements.
 - Generating individual pieces of code based on detailed prompts.
