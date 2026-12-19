@@ -5,7 +5,7 @@ class AnswerChecker:
     """User answers against expected conjugated forms check."""
 
     @staticmethod
-    def normalize(answer: str) -> str:  # TODO: decide how strict the answer check will be
+    def normalize(answer: str) -> str:
         """Normalize an answer before comparison."""
         return answer.strip().lower().replace('’', "'")
 
