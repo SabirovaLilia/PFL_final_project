@@ -8,7 +8,7 @@ sync:
 	uv sync --all-groups
 
 test:
-	uv run --group test pytest
+	uv run pytest
 
 lint:
 	uv run ruff check --fix .
@@ -19,7 +19,7 @@ format:
 check:
 	uv run ruff check .
 	uv run ruff format --check .
-	uv run --group test pytest
+	uv run pytest
 
 run:
 	uv run python -m french_verb_trainer.main
