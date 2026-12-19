@@ -82,3 +82,36 @@ def test_get_all_maps_all_person_codes(database_path):
             },
         },
     }
+
+
+def test_get_all_preserves_different_gender_forms(database_path):
+    """Preserve different masculine and feminine conjugation forms."""
+    conjugations = [
+        ('1sm', 'suis tombé'),
+        ('1sf', 'suis tombée'),
+    ]
+
+    with sqlite3.connect(database_path) as connection:
+        connection.executemany(
+            """
+            INSERT INTO conjugaisons (
+                verbe_id, voix, mode, temps, personne, conjugaison
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            [(1, 'voix_active_etre', 'indicatif', 'passe_compose', personne, form) for personne, form in conjugations],
+        )
+
+    repository = SqliteVerbRepository(database_path)
+    verbs = repository.get_all()
+
+    assert len(verbs) == 1
+    assert verbs[0].infinitive == 'parler'
+    assert verbs[0].conjugations == {
+        'active': {
+            'Passé composé': {
+                'je_m': 'suis tombé',
+                'je_f': 'suis tombée',
+            },
+        },
+    }
