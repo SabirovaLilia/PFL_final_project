@@ -10,12 +10,16 @@ from french_verb_trainer.repositories.verb_repository import VerbRepository
 
 
 class SqliteProgressRepository(ProgressRepository):
+    """Store and retrieve user exercise progress."""
+
     def __init__(self, db_path: Path, verb_repository: VerbRepository) -> None:
+        """Initialize the repository."""
         self._db_path = db_path
         self._verbs_by_name = {v.infinitive: v for v in verb_repository.get_all()}
         self._init_db()
 
     def _init_db(self) -> None:
+        """Initialize the database."""
         with sqlite3.connect(self._db_path) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS exercise_results (
@@ -28,21 +32,23 @@ class SqliteProgressRepository(ProgressRepository):
             """)
 
     def save_result(self, result: ExerciseResult) -> None:
+        """Save one exercise result to the progress database."""
         with sqlite3.connect(self._db_path) as conn:
             conn.execute(
-                "INSERT INTO exercise_results (infinitive, voice, tense, subject, is_correct) "
-                "VALUES (?, ?, ?, ?, ?)",
+                'INSERT INTO exercise_results (infinitive, voice, tense, subject, is_correct) VALUES (?, ?, ?, ?, ?)',
                 (
                     result.exercise.verb.infinitive,
                     result.exercise.voice,
                     result.exercise.tense,
                     result.exercise.subject,
-                    1 if result.is_correct else 0,),)
+                    1 if result.is_correct else 0,
+                ),
+            )
 
     def get_all_results(self) -> list[ExerciseResult]:
+        """Return all exercise results from the progress database."""
         with sqlite3.connect(self._db_path) as conn:
-            cursor = conn.execute(
-                "SELECT infinitive, voice, tense, subject, is_correct FROM exercise_results")
+            cursor = conn.execute('SELECT infinitive, voice, tense, subject, is_correct FROM exercise_results')
             results = []
             for row in cursor.fetchall():
                 infinitive, voice, tense, subject, is_correct = row
@@ -52,6 +58,7 @@ class SqliteProgressRepository(ProgressRepository):
                         verb=verb,
                         voice=voice,
                         tense=tense,
-                        subject=subject,)
+                        subject=subject,
+                    )
                     results.append(ExerciseResult(exercise=exercise, is_correct=bool(is_correct)))
             return results
