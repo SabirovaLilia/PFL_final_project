@@ -10,6 +10,7 @@ description = "Trainer for French verb forms"
 requires-python = ">=3.13"
 dependencies = [
     "requests>=2.34.2",
+    "pyyaml>=6",
 ]
 
 [tool.setuptools.packages.find]
