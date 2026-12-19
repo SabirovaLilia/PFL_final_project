@@ -5,14 +5,16 @@ from french_verb_trainer.models.verb import Verb
 from french_verb_trainer.repositories.verb_repository import VerbRepository
 
 PERSON_MAP = {
-    '1sm': 'je',
-    '1sf': 'je',
-    '2sm': 'tu',
-    '2sf': 'tu',
+    '1sm': 'je_m',
+    '1sf': 'je_f',
+    '2sm': 'tu_m',
+    '2sf': 'tu_f',
     '3sm': 'il',
     '3sf': 'elle',
-    '1p': 'nous',
-    '2p': 'vous',
+    '1pm': 'nous_m',
+    '1pf': 'nous_f',
+    '2pm': 'vous_m',
+    '2pf': 'vous_f',
     '3pm': 'ils',
     '3pf': 'elles',
 }
