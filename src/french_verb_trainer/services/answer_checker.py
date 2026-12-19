@@ -9,6 +9,7 @@ class AnswerChecker:
         """Normalize an answer before comparison."""
         return answer.strip().lower().replace('’', "'")
 
-    def check(self, user_answer: str, correct_answer: str) -> bool:
-        """Return True if the user's answer is correct."""
-        return self.normalize(user_answer) == self.normalize(correct_answer)
+    def check(self, user_answer: str, correct_answers: list[str]) -> bool:
+        """Return True if the user's answer matches any expected variant."""
+        normalized = self.normalize(user_answer)
+        return normalized in {self.normalize(answer) for answer in correct_answers}

@@ -9,6 +9,7 @@ def load_database(db_path: Path) -> None:
     """Download the database."""
     if db_path.exists():
         return
+    print('Downloading the verb database (about 390 MB). This may take a few minutes.')
 
     try:
         response = requests.get(url, timeout=60)

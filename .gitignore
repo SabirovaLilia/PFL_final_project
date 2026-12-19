@@ -27,5 +27,9 @@ build/
 *.sqlite
 *.sql
 
+# Logs
+*.log
+*.log.*
+
 # Misc
 .DS_Store
