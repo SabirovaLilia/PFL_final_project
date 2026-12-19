@@ -123,13 +123,6 @@ each run. It is rotated at 1 MB with three backups (`trainer.log.1` –
   présent. Other tenses from the source dictionary are not used.
 - **Voices**: active and passive only. The pronominal voice stored in the
   source (288k rows) is ignored.
-- **Subjects**: je, tu, il, elle, nous, vous, ils, elles. In the passive voice
-  masculine and feminine forms differ (`suis menuisé` / `suis menuisée`), but for
-  je, tu, nous and vous only one variant is kept — the masculine one, so
-  `sois dépuré` is expected and `sois dépurée` is rejected. The same applies to
-  the active Passé composé with `être` (`suis allé` is expected, `suis allée` is
-  rejected). `il`/`elle` and `ils`/`elles` are separate subjects and keep their
-  own forms.
 - **Answer checking**: case-insensitive, leading and trailing spaces ignored,
   `’` equals `'`. Accents are required (`etait` ≠ `était`) and spaces inside
   compound forms matter (`étaient fêtées`); there is no partial credit.
@@ -166,7 +159,7 @@ pre-commit run --all-files
 
 The application follows a layered architecture: Interface (package `gui`,
 console prototype) → Services (exercise generation, answer checking) →
-Repositories (verb storage) → Models (`Verb`, `Exercise`, `ExerciseResult`
+Repositories (verb storage and user progress) → Models (`Verb`, `Exercise`, `ExerciseResult`
 dataclasses).
 
 Project layout:
@@ -211,6 +204,7 @@ Project layout:
 │   ├── test_data_loader.py
 │   ├── test_exercise_queue.py
 │   ├── test_exercise_service.py
+│   ├── test_sqlite_progress_repository.py
 │   ├── test_sqlite_verb_repository.py
 │   └── test_verb.py
 ├── .gitignore                   # ignores caches, venv, IDE files, databases, logs, build artifacts and .env
