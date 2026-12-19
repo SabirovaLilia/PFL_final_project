@@ -50,7 +50,9 @@ def test_database_created_and_result_saved_and_loaded(repository):
     """Database is created, result is saved and can be retrieved."""
     repo, path = repository
 
-    assert path.exists()
+    with closing(sqlite3.connect(path)) as conn:
+        cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='exercise_results'")
+        assert cursor.fetchone() is not None
 
     verb = Verb(infinitive='parler', conjugations={})
     exercise = Exercise(verb=verb, voice='active', tense='Présent', subject='je')
@@ -68,4 +70,18 @@ def test_database_created_and_result_saved_and_loaded(repository):
 def test_empty_database_returns_nothing(repository):
     """Empty database returns empty list."""
     repo, _ = repository
+    assert repo.get_all_results() == []
+
+
+def test_unknown_verb_is_skipped(repository):
+    """Skipping unknown verbs when loading saved progress."""
+    repo, path = repository
+
+    with closing(sqlite3.connect(path)) as conn:
+        with conn:
+            conn.execute(
+                'INSERT INTO exercise_results (infinitive, voice, tense, subject, is_correct) VALUES (?, ?, ?, ?, ?)',
+                ('inconnu', 'active', 'Présent', 'je', 1),
+            )
+
     assert repo.get_all_results() == []
