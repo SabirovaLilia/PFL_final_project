@@ -93,16 +93,18 @@ class SqliteVerbRepository(VerbRepository):
                 for person_key in personne.split(';'):
                     subject = PERSON_MAP.get(person_key)
                     if subject:
-                        base_subject = subject.replace('_m', '').replace('_f', '')
+                        conjugations[normalized_voice][time_name][subject] = form
 
-                        existing = conjugations[normalized_voice][time_name].get(base_subject)
-
-                        if existing is None:
-                            conjugations[normalized_voice][time_name][base_subject] = form
-                        elif existing == form:
-                            pass
-                        else:
-                            conjugations[normalized_voice][time_name][subject] = form
-                            del conjugations[normalized_voice][time_name][base_subject]
+        for verb in verbs_by_id.values():
+            for voice, tenses in verb.conjugations.items():
+                for tense, subjects in tenses.items():
+                    for base in ('je', 'tu', 'nous', 'vous'):
+                        m_key = f"{base}_m"
+                        f_key = f"{base}_f"
+                        if m_key in subjects and f_key in subjects:
+                            if subjects[m_key] == subjects[f_key]:
+                                subjects[base] = subjects[m_key]
+                                del subjects[m_key]
+                                del subjects[f_key]
 
         return list(verbs_by_id.values())
