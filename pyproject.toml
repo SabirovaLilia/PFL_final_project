@@ -42,6 +42,7 @@ convention = 'pep257'    # use PEP 257 for docstrings
 
 [dependency-groups]
 dev = [
+    "pre-commit==4.7.0",
     "pytest>=8,<10",
     "ruff==0.17.5",
 ]
