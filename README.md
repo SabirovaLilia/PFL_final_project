@@ -68,15 +68,15 @@ Type your answer and press Enter to continue, or type `q` to quit.
 ```text
 Welcome to French Verb Trainer!
 
-(Left in deck: 674854) Conjugate 'menuiser' in Présent (passive) for 'il'.
+(Left in deck: 838860) Conjugate 'menuiser' in Présent (passive) for 'il'.
 Your answer (or 'q' to quit): menuisere
 Incorrect. Correct answer: est menuisé
 
-(Left in deck: 674853) Conjugate 'minorer' in Subjonctif présent (active) for 'tu'.
+(Left in deck: 838859) Conjugate 'minorer' in Subjonctif présent (active) for 'tu'.
 Your answer (or 'q' to quit): minores
 Correct!
 
-(Left in deck: 674861) Conjugate 'désennuyer' in Futur simple (active) for 'ils'.
+(Left in deck: 838867) Conjugate 'désennuyer' in Futur simple (active) for 'ils'.
 Your answer (or 'q' to quit): q
 Goodbye!
 ```
@@ -131,8 +131,11 @@ each run. It is rotated at 1 MB with three backups (`trainer.log.1` –
   one is shown as the reference answer.
 - **Interface**: console only, `q` quits, progress is a single local profile in
   `data/user_progress.db`.
-- **Deck size**: about 675,000 exercises — one per verb, voice, tense and
+- **Deck size**: about 839,000 exercises — one per verb, voice, tense and
   subject combination found in the source dictionary.
+- **Gendered forms**: where the masculine and feminine forms of je, tu, nous
+  and vous differ (`suis allé` / `suis allée`), they are dealt as separate
+  exercises labelled `je (masculine)` and `je (feminine)`.
 - **Deployment**: containerization is not required for this project, as agreed
   with the teacher. The application is a local console tool with no external
   services to run alongside it, so it is started with `uv` as described above;
