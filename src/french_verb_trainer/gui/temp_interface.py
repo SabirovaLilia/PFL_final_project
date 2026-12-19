@@ -24,9 +24,14 @@ class ConsoleInterface:
         print('Welcome to French Verb Trainer!')
 
         while True:
-            exercise = self.exercise_service.generate_exercise()
-            logger.debug('New exercise generated.')
+            try:
+                exercise = self.exercise_service.generate_exercise()
+            except ValueError:
+                logger.info('All exercises completed.')
+                print('All exercises completed. Goodbye!')
+                break
 
+            logger.debug('New exercise generated.')
             print(f'\n(Left in deck: {self.exercise_service.remaining()}) {exercise.question}')
 
             user_answer = input("Your answer (or 'q' to quit): ")
@@ -38,7 +43,7 @@ class ConsoleInterface:
 
             is_correct = self.answer_checker.check(
                 user_answer,
-                exercise.correct_answer,
+                exercise.answer_variants,
             )
 
             self.exercise_service.report_answer(exercise, is_correct)
